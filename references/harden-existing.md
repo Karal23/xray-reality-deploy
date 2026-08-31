@@ -1,8 +1,8 @@
 # Existing REALITY hardening runbook
 
-Use this only when the user explicitly requested hardening, or a read-only audit followed by hardening, for an existing standalone Xray REALITY node. Preserve all behavior except the requested authentication-failed fallback restriction.
+Use this when the user requested hardening, or a read-only audit followed by hardening, for an existing standalone Xray REALITY node. This file controls the Xray transformation; also read `host-security.md` unless the user explicitly requested Xray-only hardening.
 
-A combined audit-and-harden request authorizes only the change in this runbook. Keep discovery read-only; if the node is supported and unprotected, continue to the staged change without another approval unless the user explicitly asked to approve findings first. Mention of a third-party or one-click installer is not by itself a reason to mutate or stop: classify the runtime from evidence.
+A combined audit-and-harden request authorizes the changes in this runbook and the low-risk baseline changes in `host-security.md`. Keep discovery read-only. The host firewall still requires confirmation when an existing server has unclassified public listeners or enabling default-deny would change reachability. Mention of a third-party or one-click installer is not by itself a reason to mutate or stop: classify the runtime from evidence.
 
 ## Discover and assess
 
@@ -35,7 +35,7 @@ An empty `serverNames` entry is outside this hardening profile because exact-SNI
 
 If an equivalent filter already exists, validate it and make no duplicate change. If a partial or conflicting filter exists, explain the exact conflict before replacement.
 
-Preserve clients, UUIDs, private keys, short IDs, flow, public port, target/SNI, logging, authenticated-traffic sniffing, DNS, unrelated inbounds/outbounds/routes, file ownership, firewall, and service-unit settings. Do not install or upgrade Xray in harden-only mode.
+During the Xray transformation, preserve clients, UUIDs, private keys, short IDs, flow, public port, target/SNI, logging, authenticated-traffic sniffing, DNS, unrelated inbounds/outbounds/routes, file ownership, firewall, and service-unit settings. Do not install or upgrade Xray in existing-node mode. Host-baseline changes are separate, explicitly bounded by `host-security.md`, and must not be mixed into the Xray config transaction.
 
 ## Stage, activate, and roll back
 
@@ -58,5 +58,9 @@ From a path that reaches the public listener:
 - ensure temporary processes and files are removed.
 
 Finally rerun the active config test and health checks. Report what changed and the remaining ability to access arbitrary HTTPS paths under the exact allowed SNI.
+
+## Apply and validate the host baseline
+
+Unless the user requested Xray-only hardening, run `host-security.md` as a separate transaction after the Xray structure is classified. An equivalent existing SSH, Fail2ban, firewall, or update control should be validated and preserved rather than duplicated. Roll back only the failed host component, then rerun the Xray authenticated path because firewall changes can affect it.
 
 Do not configure or troubleshoot the user's desktop/mobile client application in this mode.

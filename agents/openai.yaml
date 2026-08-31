@@ -1,4 +1,4 @@
 interface:
   display_name: "Xray REALITY 一条龙部署"
-  short_description: "通过预配置 SSH 全新部署，或先审查再加固独立 REALITY 节点"
-  default_prompt: "使用 $xray-reality-deploy，通过预配置 SSH 全流程部署新节点，或先只读审查已有 REALITY 节点并在确认受支持后加固。"
+  short_description: "部署或加固 REALITY，并配置最小主机安全基线"
+  default_prompt: "使用 $xray-reality-deploy，通过预配置 SSH 全流程部署新节点及主机安全基线，或先只读审查已有节点并在确认受支持后加固。"

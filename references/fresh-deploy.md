@@ -1,15 +1,16 @@
 # Fresh deployment runbook
 
-Use this only when the user explicitly requested full deployment on a new ordinary Linux server whose SSH host or alias already works locally.
+Use this only when the user explicitly requested full deployment on a new ordinary server whose SSH host or alias already works locally. Read `host-security.md`; the complete secure flow requires a supported Debian or Ubuntu systemd host unless the user explicitly accepts Xray-only deployment.
 
 ## Preflight
 
 1. Use only the exact SSH host or alias supplied by the user. Require noninteractive SSH with normal host-key verification. If it fails, stop; do not repair or weaken SSH.
 2. Determine whether the session is root or has an already-authorized noninteractive sudo path. Never request, capture, or embed a password.
-3. Inspect OS, architecture, init system, virtualization/container context, time synchronization, DNS, disk space, current Xray installation, effective systemd units, active listeners, and firewall state.
-4. Require a systemd Linux host not managed by a server panel, container runtime, or orchestration layer. If Xray or a REALITY inbound already exists, stop and ask whether the user wants harden-only mode; do not reinterpret full deployment as permission to overwrite it.
-5. When the user did not choose a port, use TCP 443 without another question if it is free. Validate the public endpoint supplied by or resolved from the SSH target; ask for the public address or domain only when no usable endpoint can be established. If 443 is occupied, stop and ask for a different port rather than displacing the listener.
-6. Run the target-selection workflow. In ordinary full-flow mode, use the default `www.intel.com:443` without an extra confirmation only if all available pre-install checks pass. If it fails or the user requested comparison, obtain a target choice before mutation.
+3. Inspect OS, architecture, init system, virtualization/container context, time synchronization, DNS, disk space, current Xray installation, effective systemd units, active listeners, OpenSSH, Fail2ban, automatic updates, and firewall state.
+4. Require a systemd Linux host not managed by a server panel, container runtime, or orchestration layer. Require Debian or Ubuntu for automatic host-baseline mutation. If the distribution is unsupported, stop before mutation and ask whether the user accepts an Xray-only deployment.
+5. If Xray or a REALITY inbound already exists, stop and ask whether the user wants existing-node mode; do not reinterpret full deployment as permission to overwrite it.
+6. When the user did not choose a port, use TCP 443 without another question if it is free. Validate the public endpoint supplied by or resolved from the SSH target; ask for the public address or domain only when no usable endpoint can be established. If 443 is occupied, stop and ask for a different port rather than displacing the listener.
+7. Run the target-selection workflow. In ordinary full-flow mode, use the default `www.intel.com:443` without an extra confirmation only if all available pre-install checks pass. If it fails or the user requested comparison, obtain a target choice before mutation.
 
 ## Install Xray
 
@@ -62,7 +63,11 @@ Set permissions so only root and the effective Xray service identity can read se
 6. If activation or health validation fails, restore the backup, restart the prior config, verify recovery, and stop. Do not uninstall Xray automatically.
 7. Remove the private staging directory and any non-backup temporary artifacts.
 
-In explicit full-flow mode, making the selected TCP port reachable is in scope. If a recognized active host firewall blocks it, add only the smallest allow rule for that TCP port, without changing defaults, flushing rules, or touching SSH. Announce the action, record the exact rule, and verify it. If the firewall manager is ambiguous or the block is in a provider security group, stop and report the required external action.
+## Apply the minimal host baseline
+
+Run `host-security.md` as part of the full flow. Verify an independent public-key SSH connection before changing SSH authentication. Apply and validate the SSH drop-in, Fail2ban `sshd` jail, unattended security updates, and time synchronization independently. Configure the firewall only after both the effective SSH port and Xray public port are known and allowed.
+
+Keep the original SSH control session alive while changing SSH or firewall state. Each component needs its own backup and rollback. If a host-baseline component cannot be activated safely, restore that component and stop without uninstalling Xray automatically; report that the complete secure flow did not pass.
 
 ## Validate and hand off
 
@@ -76,9 +81,10 @@ Remove temporary configs and processes. Provide the user with:
 - current client field name for the x25519 client password/public key;
 - short ID and fingerprint recommendation;
 - generic connection fields and a standard VLESS URI when practical;
-- backup path, service status, validation results, and residual exact-SNI fallback risk.
+- backup path, service status, validation results, and residual exact-SNI fallback risk;
+- SSH effective settings, Fail2ban jail state, firewall manager/policy, automatic-update state, and the backup paths for each changed host component.
 
-Describe the result as a validated Xray REALITY deployment with the stated anti-abuse control, not as a general host security audit or proof that the server cannot be compromised.
+Describe the result as a validated Xray REALITY deployment with a minimal host-security baseline, not as a comprehensive host audit or proof that the server cannot be compromised.
 
 Never include the server private key in a client configuration.
 
